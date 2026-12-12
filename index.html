@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DumbPhone Financial Safety</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eceee9;color:#18201c;font:17px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:40px auto;padding:0 20px}h1{font-size:32px;margin-bottom:5px}h2{font-size:23px}
+.intro{color:#4e5c53}.layout{display:grid;grid-template-columns:minmax(280px,390px) 1fr;gap:26px;align-items:start}
+.phone{border:7px solid #27342d;border-radius:28px;background:#fafbf7;padding:20px;box-shadow:0 12px 30px #18201c14}
+.top{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #ccd2c9;padding-bottom:12px}
+.card{padding:18px 0;border-bottom:1px solid #ccd2c9}.tag{font-weight:700;font-size:13px;text-transform:uppercase}
+.amount{font-size:28px;font-weight:650;margin:8px 0}.reason{margin:8px 0;font-size:15px}button{font:inherit;cursor:pointer;padding:10px 12px;border:1px solid #536457;border-radius:8px;background:white;color:#18201c;margin:8px 5px 0 0}
+button.primary{background:#253e2c;color:white}button:focus-visible{outline:3px solid #987332}.status{font-size:14px;color:#365540;min-height:24px}
+.panel{background:white;border-radius:14px;padding:22px;margin-bottom:18px}.edge{font-family:monospace;font-size:14px;padding:8px;background:#f1f3ee;margin:6px 0;overflow-wrap:anywhere}
+.muted{font-size:14px;color:#536057}summary{cursor:pointer;padding:10px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px;border-bottom:1px solid #dde2d9}
+@media(max-width:740px){main{margin-top:20px}.layout{grid-template-columns:1fr}.phone{max-width:410px;margin:auto;width:100%}}
+</style>
+<main>
+<h1>DumbPhone Financial Safety</h1>
+<p class="intro">A minimal academic prototype for explainable financial risk alerts.</p>
+<div class="layout"><section class="phone" aria-label="Dumbphone interface">
+<div class="top"><strong>DUMBPHONE</strong><span>Offline demo data</span></div>
+<h2>Review your transfers</h2><p class="muted">A warning is a reason to check. It is not proof of fraud.</p>
+<div id="alerts" aria-live="polite">Loading synthetic transactions…</div>
+<button id="reset">Reset review choices</button>
+<p class="muted">Choices stay in this tab until it is closed. No payment is blocked or sent.</p>
+</section><section>
+<div class="panel"><h2>Why this alert?</h2><p>Select an alert to inspect the transaction relationships supporting it.</p><div id="evidence">Select “Show evidence” on the phone.</div></div>
+<div class="panel"><h2>Graph and relational approaches</h2><p id="agreement"></p><p class="muted">SQLite uses a self-join. The graph implementation traverses incoming transaction edges. Both use the same data and thresholds.</p><p class="muted">This demonstrates equivalent rules; it does not establish which database is faster or more accurate.</p></div>
+<div class="panel"><h2>Demo boundaries</h2><p id="scope" class="muted"></p><p class="muted">The household example deliberately triggers a review despite being legitimate. Real labels and a user study are future work.</p><details><summary>Show all synthetic transactions</summary><table><thead><tr><th>ID</th><th>Recipient</th><th>BDT</th></tr></thead><tbody id="rows"></tbody></table></details></div>
+</section></div></main>
+<script>
+const money=n=>n.toLocaleString('en-US');
+const reviews=JSON.parse(sessionStorage.getItem('demoReviews')||'{}');
+function element(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
+function showEvidence(alert){const target=document.getElementById('evidence');target.replaceChildren(element('strong',alert.id+' • '+alert.recipient));for(const edge of alert.evidence)target.append(element('div',`${edge.sender} → ${edge.recipient} | BDT ${money(edge.amount_bdt)} | minute ${edge.minute}`,'edge'));target.append(element('p','Scenario annotation: '+alert.scenario+'. This annotation is not used by the detector.','muted'));}
+function render(data){const host=document.getElementById('alerts');host.replaceChildren();for(const alert of data.alerts){const card=element('article',undefined,'card');card.append(element('span',alert.risk+' • '+alert.id,'tag'),element('div','BDT '+money(alert.amount_bdt),'amount'),element('strong',alert.recipient));for(const reason of alert.reasons)card.append(element('p',reason,'reason'));const evidence=element('button','Show evidence');evidence.onclick=()=>showEvidence(alert);card.append(evidence);const status=element('p',reviews[alert.id]||'Awaiting your review','status');status.setAttribute('role','status');for(const [label,value] of [['Review later','Marked for review'],['Dismiss','Dismissed by user']]){const button=element('button',label,label==='Review later'?'primary':undefined);button.onclick=()=>{reviews[alert.id]=value;sessionStorage.setItem('demoReviews',JSON.stringify(reviews));status.textContent=value;};card.append(button);}card.append(status);host.append(card);}document.getElementById('agreement').textContent=data.implementations_agree?'Both implementations produce identical features for every owner transaction.':'Implementations disagree; investigate before presenting.';document.getElementById('scope').textContent=data.scope;const rows=document.getElementById('rows');rows.replaceChildren();for(const r of data.transactions){const tr=element('tr');for(const cell of [r.id,r.recipient,money(r.amount_bdt)])tr.append(element('td',cell));rows.append(tr);}document.getElementById('reset').onclick=()=>{for(const key of Object.keys(reviews))delete reviews[key];sessionStorage.removeItem('demoReviews');render(data);};}
+fetch('/api/analysis').then(r=>{if(!r.ok)throw Error('Server error');return r.json();}).then(render).catch(()=>document.getElementById('alerts').textContent='Start python3 app.py and open http://127.0.0.1:8765.');
+</script>
+</html>

@@ -1,0 +1,13 @@
+id,minute,sender,recipient,amount_bdt,scenario
+T01,0,OWNER,GROCERY,450,routine purchase
+T02,10,OWNER,TRANSPORT,120,routine travel
+T03,20,OWNER,GROCERY,600,routine purchase
+T04,30,OWNER,FRIEND,800,routine transfer
+T05,60,ACCOUNT_A,NEW_RECIPIENT,3000,planted suspicious collection
+T06,65,ACCOUNT_B,NEW_RECIPIENT,4000,planted suspicious collection
+T07,70,OWNER,NEW_RECIPIENT,9000,planted suspicious collection
+T08,120,ACCOUNT_C,HOUSEHOLD,1200,legitimate shared household payment
+T09,125,ACCOUNT_D,HOUSEHOLD,1500,legitimate shared household payment
+T10,130,OWNER,HOUSEHOLD,1800,legitimate shared household payment
+T11,180,OWNER,GROCERY,550,routine purchase
+T12,190,OWNER,FRIEND,700,routine transfer

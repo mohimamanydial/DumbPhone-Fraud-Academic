@@ -1,0 +1,29 @@
+{
+  "dataset": "handcrafted synthetic fixture",
+  "transaction_count": 12,
+  "owner_transaction_count": 8,
+  "implementations_agree": true,
+  "alerts": [
+    {
+      "id": "T07",
+      "risk": "High",
+      "reason_count": 2,
+      "reasons": [
+        "3 accounts paid this recipient within 30 minutes.",
+        "First payment to this recipient in the demo history, and amount is at least BDT 5,000."
+      ]
+    },
+    {
+      "id": "T10",
+      "risk": "Review",
+      "reason_count": 1,
+      "reasons": [
+        "3 accounts paid this recipient within 30 minutes."
+      ]
+    }
+  ],
+  "http_page_and_analysis_endpoint": "retrieved successfully",
+  "browser_interaction_test": "not performed; browser attachment unavailable",
+  "accuracy_benchmark": "not performed",
+  "user_study": "not performed"
+}
